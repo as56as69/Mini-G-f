@@ -1,0 +1,44 @@
+name: Build Flutter APK
+
+on:
+  workflow_dispatch: # يتيح لك تشغيل البناء بضغطة زر يدوياً في أي وقت
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Install Unzip
+        run: sudo apt-get install -y unzip
+
+      - name: Unzip Project Files
+        run: |
+          unzip Mini_G_Final.zip -d extracted_project
+          # نقل الملفات للمجلد الرئيسي لتسهيل البناء
+          mv extracted_project/Mini_G_Project/* . || true
+          mv extracted_project/Mini_G_Project/.* . || true
+
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Get Dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: mini-g-app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
